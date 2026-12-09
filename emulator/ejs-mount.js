@@ -111,7 +111,30 @@
     window.EJS_color =
       getComputedStyle(document.documentElement).getPropertyValue('--accent-bright').trim() ||
       cfg.accentHex;
-    window.EJS_defaultControls = 1;
+    if (cfg.id === 'sega') {
+      // Genesis six-button layout: arrows + Z/X/C and A/S/D.
+      // EmulatorJS control indices: B, Y, Select, Start, directions, A, X, L, R.
+      window.EJS_defaultControls = {
+        0: {
+          0: { value: 'x', value2: 'BUTTON_2' },
+          1: { value: 's', value2: 'BUTTON_4' },
+          3: { value: 'enter', value2: 'START' },
+          4: { value: 'up arrow', value2: 'DPAD_UP' },
+          5: { value: 'down arrow', value2: 'DPAD_DOWN' },
+          6: { value: 'left arrow', value2: 'DPAD_LEFT' },
+          7: { value: 'right arrow', value2: 'DPAD_RIGHT' },
+          8: { value: 'z', value2: 'BUTTON_1' },
+          9: { value: 'a', value2: 'BUTTON_3' },
+          10: { value: 'c', value2: 'BUTTON_5' },
+          11: { value: 'd', value2: 'BUTTON_6' }
+        },
+        1: {},
+        2: {},
+        3: {}
+      };
+    } else {
+      window.EJS_defaultControls = 1;
+    }
     // EmulatorJS defaults save states to "Download". That writes a file the
     // load button then has to re-import, and the import path does not restore
     // GBA (or other) games. Keep states in this browser, which is what the
