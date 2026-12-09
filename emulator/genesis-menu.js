@@ -146,7 +146,7 @@
       visible=games.filter(g=>String(g.title||g.name||'').toLocaleLowerCase().includes(q));
       selected=0;draw();
     });
-    $('#genesis-home','#gh-play').addEventListener('click',startGame);
+    $('#gh-play').addEventListener('click',startGame);
     $('#gh-prev').addEventListener('click',()=>move(-1));
     $('#gh-next').addEventListener('click',()=>move(1));
     search.addEventListener('keydown',event=>{ if(event.key==='Escape'){search.value='';search.dispatchEvent(new Event('input'));search.blur();} });
