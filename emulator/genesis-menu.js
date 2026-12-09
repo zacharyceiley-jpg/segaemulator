@@ -2,7 +2,8 @@
   'use strict';
 
   const SELECTED_KEY = 'genesis-menu-selected';
-  const $ = (root, selector) => root.querySelector(selector);
+  let homeRoot = null;
+  const $ = (selector) => homeRoot.querySelector(selector);
   const safeArt = (value) => {
     const url = String(value || '').trim();
     return /^https:\/\//i.test(url) || /^data:image\/(png|jpeg|webp|gif);base64,/i.test(url) ? url : '';
@@ -60,17 +61,18 @@
       <div class="gh-controls"><strong>Keyboard:</strong> Navigate menu with <span class="gh-key">←</span><span class="gh-key">→</span>, select with <span class="gh-key">Enter</span>. In-game controls: D-pad <span class="gh-key">Arrow keys</span>, A <span class="gh-key">Z</span>, B <span class="gh-key">X</span>, C <span class="gh-key">C</span>, X/Y/Z <span class="gh-key">A</span>/<span class="gh-key">S</span>/<span class="gh-key">D</span>, Start <span class="gh-key">Enter</span>.</div>
     `;
     bootCard.appendChild(home);
+    homeRoot = home;
     browser.hidden = true;
 
     let games = [];
     let visible = [];
     let selected = 0;
 
-    const track = $('#genesis-home','#gh-track');
-    const search = $('#genesis-home','#gh-search');
-    const title = $('#genesis-home','#gh-title');
-    const meta = $('#genesis-home','#gh-meta');
-    const play = $('#genesis-home','#gh-play');
+    const track = $('#gh-track');
+    const search = $('#gh-search');
+    const title = $('#gh-title');
+    const meta = $('#gh-meta');
+    const play = $('#gh-play');
 
     function draw() {
       track.replaceChildren();
@@ -145,8 +147,8 @@
       selected=0;draw();
     });
     $('#genesis-home','#gh-play').addEventListener('click',startGame);
-    $('#genesis-home','#gh-prev').addEventListener('click',()=>move(-1));
-    $('#genesis-home','#gh-next').addEventListener('click',()=>move(1));
+    $('#gh-prev').addEventListener('click',()=>move(-1));
+    $('#gh-next').addEventListener('click',()=>move(1));
     search.addEventListener('keydown',event=>{ if(event.key==='Escape'){search.value='';search.dispatchEvent(new Event('input'));search.blur();} });
     home.addEventListener('keydown',event=>{
       if(event.target===search)return;
@@ -165,6 +167,19 @@
     else if(typeof browser.openBrowser==='function') browser.openBrowser();
   }
 
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot,{once:true});
-  else boot();
+  function waitForGenesisBrowser() {
+    const attempt = () => {
+      if (document.documentElement.dataset.emulatorConsole !== 'sega') return false;
+      if (document.querySelector('#genesis-home')) return true;
+      if (document.querySelector('#boot-card rom-browser')) { boot(); return true; }
+      return false;
+    };
+    if (attempt()) return;
+    const observer = new MutationObserver(() => {
+      if (attempt()) observer.disconnect();
+    });
+    observer.observe(document.getElementById('boot') || document.body,{childList:true,subtree:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',waitForGenesisBrowser,{once:true});
+  else waitForGenesisBrowser();
 })();
